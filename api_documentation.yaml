@@ -1,0 +1,148 @@
+openapi: 3.0.0
+info:
+  title: Quiz Master API
+  description: API documentation for Quiz Master application
+  version: 1.0.0
+  contact:
+    name: Quiz Master Team
+    email: admin@quizmaster.com
+
+servers:
+  - url: http://localhost:5000
+    description: Development server
+
+paths:
+  /api/subjects:
+    get:
+      summary: Get all subjects
+      description: Retrieve a list of all subjects available in the system
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subject'
+        '500':
+          description: Internal server error
+
+  /api/chapters/{subject_id}:
+    get:
+      summary: Get chapters for a subject
+      description: Retrieve all chapters belonging to a specific subject
+      parameters:
+        - name: subject_id
+          in: path
+          required: true
+          description: ID of the subject
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Chapter'
+        '404':
+          description: Subject not found
+        '500':
+          description: Internal server error
+
+  /api/quizzes/{chapter_id}:
+    get:
+      summary: Get quizzes for a chapter
+      description: Retrieve all quizzes belonging to a specific chapter
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          description: ID of the chapter
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Quiz'
+        '404':
+          description: Chapter not found
+        '500':
+          description: Internal server error
+
+components:
+  schemas:
+    Subject:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique identifier for the subject
+        name:
+          type: string
+          description: Name of the subject
+        description:
+          type: string
+          description: Description of the subject
+      required:
+        - id
+        - name
+
+    Chapter:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique identifier for the chapter
+        name:
+          type: string
+          description: Name of the chapter
+        description:
+          type: string
+          description: Description of the chapter
+      required:
+        - id
+        - name
+
+    Quiz:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique identifier for the quiz
+        date_of_quiz:
+          type: string
+          format: date
+          description: Date when the quiz is scheduled
+        time_duration:
+          type: string
+          description: Duration of the quiz in HH:MM format
+        remarks:
+          type: string
+          description: Additional remarks about the quiz
+      required:
+        - id
+        - date_of_quiz
+        - time_duration
+
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: session
+
+tags:
+  - name: Subjects
+    description: Operations related to subjects
+  - name: Chapters
+    description: Operations related to chapters
+  - name: Quizzes
+    description: Operations related to quizzes 
